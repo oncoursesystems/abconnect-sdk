@@ -14,12 +14,11 @@ permissions:
 
 jobs:
   pack:
-    uses: oncoursesystems/workflows/.github/workflows/dotnet-ci.yml@4611335714-nuget-reusables
+    uses: oncoursesystems/workflows/.github/workflows/dotnet-ci.yml@main
     with:
       global-json-file: global.json
       solution: OnCourse.ABConnect.sln
       build-args: -warnaserror
-      # The Live tests need devel partner credentials, which CI does not have.
       test-args: >-
         --filter "Category!=Live"
         --settings coverage.runsettings
@@ -37,6 +36,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: oncoursesystems/workflows/.github/actions/nuget-push@4611335714-nuget-reusables
+      - uses: oncoursesystems/workflows/.github/actions/nuget-push@main
         with:
           nuget-user: ${{ vars.NUGET_USER }}
