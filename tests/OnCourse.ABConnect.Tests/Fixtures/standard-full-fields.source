@@ -28,3 +28,5 @@ Deliberate properties of this fixture:
     System.Text.Json cannot parse without ABConnectDateTimeConverter (defect 10).
   - relationships nest each reference in a JSON:API "data" wrapper, which
     ABRelationshipRefConverter flattens.
+  - replaced_by carries the meta flags in the form the live API returned for document
+    17051C70-B9EB-11E2-A359-D7409DFF4B22 on 2026-12-15. The GUID in it is assembled, not live.

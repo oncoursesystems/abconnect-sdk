@@ -438,9 +438,55 @@ public sealed record StandardRelationships
     /// </summary>
     [JsonConverter(typeof(ABRelationshipRefListConverter))]
     public IReadOnlyList<ABRelationshipRef>? Children { get; init; }
+
+    /// <summary>
+    /// The newer standards that supersede this one. <see langword="null"/> means the array was absent
+    /// from the response; an empty list means AB Connect names no replacement.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Each reference carries <see cref="ABRelationshipRef.Meta"/>, which says whether the two standards
+    /// share their text and their concepts. A replacement can itself be obsolete, and can belong to
+    /// another document.
+    /// </para>
+    /// <para>
+    /// AB Connect returns at most 25 references. When there are more it returns only the first 10, and
+    /// this SDK does not follow the paging link. The same link is also listed in <see cref="Replaces"/>
+    /// on the newer standard, so a caller that needs every link reads both.
+    /// </para>
+    /// </remarks>
+    [JsonConverter(typeof(ABRelationshipRefListConverter))]
+    public IReadOnlyList<ABRelationshipRef>? ReplacedBy { get; init; }
+
+    /// <summary>
+    /// The older standards this one supersedes, the inverse of <see cref="ReplacedBy"/> and subject to
+    /// the same limit. <see langword="null"/> means the array was absent from the response; an empty
+    /// list means this standard supersedes nothing.
+    /// </summary>
+    [JsonConverter(typeof(ABRelationshipRefListConverter))]
+    public IReadOnlyList<ABRelationshipRef>? Replaces { get; init; }
 }
 
 /// <summary>A JSON:API resource identifier, flattened out of its <c>data</c> wrapper.</summary>
 /// <param name="Id">The referenced resource's id, which for a standard is its AB Connect GUID.</param>
 /// <param name="Type">The referenced resource's JSON:API type.</param>
-public sealed record ABRelationshipRef(string? Id, string? Type);
+public sealed record ABRelationshipRef(string? Id, string? Type)
+{
+    /// <summary>
+    /// What AB Connect says about the relationship itself, or <see langword="null"/> when the reference
+    /// carries no <c>meta</c> object. Parents and children never do.
+    /// </summary>
+    public ABRelationshipMeta? Meta { get; init; }
+}
+
+/// <summary>How closely two related standards match, as judged by AB Connect.</summary>
+/// <param name="SameText">
+/// Whether the two statements are the same, character for character. <see langword="null"/> when AB
+/// Connect sends neither <c>Y</c> nor <c>N</c>.
+/// </param>
+/// <param name="SameConcepts">
+/// Whether the two standards cover the same concepts. <see langword="null"/> when AB Connect sends
+/// neither <c>Y</c> nor <c>N</c>. This can be false while <paramref name="SameText"/> is true, because a
+/// parent standard can narrow what the text means.
+/// </param>
+public sealed record ABRelationshipMeta(bool? SameText, bool? SameConcepts);

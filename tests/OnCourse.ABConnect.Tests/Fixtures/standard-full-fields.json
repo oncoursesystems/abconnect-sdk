@@ -66,6 +66,14 @@
         { "type": "standards", "id": "1B2C3D4F-592E-11E6-A0F5-48E229C466BA" },
         { "type": "standards", "id": "1B2C3D50-592E-11E6-A0F5-48E229C466BA" }
       ]
+    },
+    "replaced_by": {
+      "data": [
+        { "type": "standards", "id": "1B2C3D51-592E-11E6-A0F5-48E229C466BA", "meta": { "same_text": "N", "same_concepts": "Y" } }
+      ]
+    },
+    "replaces": {
+      "data": []
     }
   }
 }

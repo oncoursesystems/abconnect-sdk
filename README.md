@@ -510,6 +510,10 @@ deleted, which is the way to resolve a GUID your local copy has lost track of.
   was **present and empty**. The distinction is preserved rather than flattened, because "this standard
   has no children" and "we did not ask about children" are different facts. AB Connect also omits
   relationships your license does not cover while still returning 200.
+- `Relationships.ReplacedBy` and `Relationships.Replaces` link an outdated standard to the ones that
+  supersede it. Each reference's `Meta` says whether the two share their text and their concepts. AB
+  Connect shortens a list of more than 25 to its first 10, so read both directions if you need every
+  link.
 - The four `number` variants (`Raw`, `Enhanced`, `PrefixEnhanced`, `RootEnhanced`) are all nullable and
   none of them is an identifier. AB Connect states that numbers are not unique and that some standards
   have none.

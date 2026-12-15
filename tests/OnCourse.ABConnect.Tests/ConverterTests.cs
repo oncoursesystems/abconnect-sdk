@@ -224,6 +224,48 @@ public sealed class ConverterTests
         Assert.Null(read?.Children?[1].Id);
     }
 
+    /// <summary>A replacement's two match flags survive a read and a write.</summary>
+    [Fact]
+    public void ReplacementFlagsAreReadAndRoundTrip()
+    {
+        const string Json = """
+            {
+              "replaced_by": {"data":[
+                {"id":"N1","type":"standards","meta":{"same_text":"N","same_concepts":"Y"}},
+                {"id":"N2","type":"standards"}]},
+              "replaces": {"data":[]}
+            }
+            """;
+
+        StandardRelationships? read = JsonSerializer.Deserialize<StandardRelationships>(Json, Options);
+
+        Assert.Equal(new ABRelationshipMeta(SameText: false, SameConcepts: true), read?.ReplacedBy?[0].Meta);
+        Assert.Null(read?.ReplacedBy?[1].Meta);
+        Assert.Empty(Assert.IsAssignableFrom<IReadOnlyList<ABRelationshipRef>>(read?.Replaces));
+
+        StandardRelationships? again = JsonSerializer.Deserialize<StandardRelationships>(
+            JsonSerializer.Serialize(read, Options), Options);
+        Assert.Equal(read?.ReplacedBy, again?.ReplacedBy);
+    }
+
+    /// <summary>
+    /// A flag AB Connect sends in a form this SDK does not know reads as unknown. It must not read as a
+    /// match, and it must not fail the document it arrived in.
+    /// </summary>
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"same_concepts":null}""")]
+    [InlineData("""{"same_concepts":"P"}""")]
+    [InlineData("""{"same_concepts":{"value":"Y"}}""")]
+    public void AnUnrecognizedReplacementFlagReadsAsUnknown(string meta)
+    {
+        IReadOnlyList<ABRelationshipRef> references = Assert.IsAssignableFrom<IReadOnlyList<ABRelationshipRef>>(
+            ReadChildren($$"""{"data":[{"id":"N1","meta":{{meta}}},{"id":"N2"}]}"""));
+
+        Assert.Equal(2, references.Count);
+        Assert.Null(references[0].Meta?.SameConcepts);
+    }
+
     /// <summary>
     /// The absent-versus-empty distinction survives a write as well as a read, which is what makes a
     /// cached snapshot trustworthy: an unrequested relationship stays unrequested and a leaf stays a
