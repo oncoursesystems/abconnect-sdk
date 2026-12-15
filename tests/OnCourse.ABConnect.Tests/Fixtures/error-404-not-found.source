@@ -1,7 +1,7 @@
 The body AB Connect returns for a lookup of a standard GUID that does not exist.
 
-VERBATIM from a live probe, gate G-5 result in 01-sdk-v3.md section 12, run 2026-08-02 against devel
-a licensed account:
+VERBATIM from a live probe, gate G-5 result in 01-sdk-v3.md section 12, run 2026-08-02 against a
+licensed account:
 
   a lookup of a nonexistent standard GUID returned
   404 {"errors":[{"status":"404","title":"Not Found","detail":null}]}

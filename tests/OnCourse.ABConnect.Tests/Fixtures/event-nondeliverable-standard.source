@@ -1,7 +1,7 @@
 One events resource object carrying a populated nondeliverable_standard relationship.
 
-Verbatim from a live sample, gate G-4 result in 01-sdk-v3.md section 12, run 2026-08-02 against devel
-a licensed account:
+Verbatim from a live sample, gate G-4 result in 01-sdk-v3.md section 12, run 2026-08-02 against a
+licensed account:
 
   nondeliverable_standard relationship: populated, captured on an "updated metadata"/standard event:
   "nondeliverable_standard":{"data":{"type":"standards","id":"5c235a52-06ee-4dd7-a679-993947c1cfdf"}}

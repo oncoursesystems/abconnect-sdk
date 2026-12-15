@@ -1,7 +1,7 @@
 One events resource object: a section that was reordered.
 
-Verbatim from a live sample, gate G-4 result in 01-sdk-v3.md section 12, run 2026-08-02 against devel
-a licensed account:
+Verbatim from a live sample, gate G-4 result in 01-sdk-v3.md section 12, run 2026-08-02 against a
+licensed account:
 
   affected_properties non-empty example captured:
   {"name":"section.seq","previous_value":22,"new_value":19} on a reordered/section event
