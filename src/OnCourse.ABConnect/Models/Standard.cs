@@ -474,7 +474,7 @@ public sealed record ABRelationshipRef(string? Id, string? Type)
 {
     /// <summary>
     /// What AB Connect says about the relationship itself, or <see langword="null"/> when the reference
-    /// carries no <c>meta</c> object. Parents and children never do.
+    /// carries no <c>meta</c> object.
     /// </summary>
     public ABRelationshipMeta? Meta { get; init; }
 }

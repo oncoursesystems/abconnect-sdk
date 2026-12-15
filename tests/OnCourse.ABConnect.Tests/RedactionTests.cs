@@ -243,11 +243,6 @@ public sealed class RedactionTests
         }
     }
 
-    /// <summary>
-    /// The client a host gets from <c>AddABConnect</c>, with every log category enabled. The HTTP
-    /// client factory logs each request from inside the signing handler unless the registration stops
-    /// it, so this has to go through the registration rather than a client built by hand.
-    /// </summary>
     [Fact]
     public async Task LogLinesFromARegisteredClientCarryNoCredentials()
     {
@@ -423,7 +418,6 @@ public sealed class RedactionTests
 
         public void Dispose()
         {
-            // The sink belongs to the test.
         }
     }
 

@@ -224,7 +224,6 @@ public sealed class ConverterTests
         Assert.Null(read?.Children?[1].Id);
     }
 
-    /// <summary>A replacement's two match flags survive a read and a write.</summary>
     [Fact]
     public void ReplacementFlagsAreReadAndRoundTrip()
     {
@@ -248,10 +247,6 @@ public sealed class ConverterTests
         Assert.Equal(read?.ReplacedBy, again?.ReplacedBy);
     }
 
-    /// <summary>
-    /// A flag AB Connect sends in a form this SDK does not know reads as unknown. It must not read as a
-    /// match, and it must not fail the document it arrived in.
-    /// </summary>
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"same_concepts":null}""")]

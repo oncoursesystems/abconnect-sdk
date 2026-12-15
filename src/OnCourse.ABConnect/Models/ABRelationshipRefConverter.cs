@@ -202,10 +202,6 @@ public sealed class ABRelationshipRefConverter : JsonConverter<ABRelationshipRef
         return id is null && type is null ? null : new ABRelationshipRef(id, type) { Meta = meta };
     }
 
-    /// <summary>
-    /// Reads a reference's <c>meta</c> object. A flag that is neither <c>Y</c> nor <c>N</c> reads as
-    /// null rather than throwing, so one unexpected value cannot fail a whole document.
-    /// </summary>
     private static ABRelationshipMeta ReadMeta(ref Utf8JsonReader reader)
     {
         using JsonDocument document = JsonDocument.ParseValue(ref reader);
