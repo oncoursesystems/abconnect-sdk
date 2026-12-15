@@ -12,7 +12,7 @@ namespace OnCourse.ABConnect.Queries;
 /// <para>
 /// This is the one place a filter, field list, sort, or page window becomes text. Centralizing it is
 /// what makes the escaping rule enforceable: each expression is passed through
-/// <see cref="Uri.EscapeDataString"/> exactly once, never zero times and never twice.
+/// <see cref="Uri.EscapeDataString(string)"/> exactly once, never zero times and never twice.
 /// </para>
 /// <para>
 /// The rules this type enforces, each of them the repair of a named defect:

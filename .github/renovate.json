@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>oncoursesystems/renovate-config"]
+  "extends": ["local>oncoursesystems/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Stay on .NET 10, the version the SDK targets, until the target framework moves",
+      "matchPackageNames": ["dotnet-sdk", "Microsoft.Extensions.**", "System.Threading.RateLimiting"],
+      "allowedVersions": "<11"
+    }
+  ]
 }
