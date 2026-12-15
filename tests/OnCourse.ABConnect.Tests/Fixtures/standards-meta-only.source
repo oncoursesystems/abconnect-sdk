@@ -1,7 +1,7 @@
 The body of a limit=0 standards request. VERBATIM, character for character, from the gate G-1 result
 in 01-sdk-v3.md section 12:
 
-  Result, run 2026-08-02 against devel partner sws: PASS. GET
+  Result, run 2026-08-02 against a licensed account: PASS. GET
   https://api.abconnect.instructure.com/rest/v4.1/standards?limit=0&... returned HTTP 200 with
   {"meta":{"count":1471199,"offset":0,"took":181,"limit":0}}
 

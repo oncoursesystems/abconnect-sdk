@@ -10,7 +10,7 @@ Field names and payload structure:
 
 Verbatim from a live sample:
   number.root_enhanced = "WV.CCRS.SOC.9-12.PF.SS.C.33.b", quoted in 01-sdk-v3.md section 7.4 and in
-  the gate G-2 result in section 12, run 2026-08-02 against devel partner sws. enhanced and
+  the gate G-2 result in section 12, run 2026-08-02 against a licensed account. enhanced and
   prefix_enhanced are set to the same value because G-2 observed them character-for-character
   identical.
   document.guid = "9D85340C-592E-11E6-A0F5-48E229C466BA", the document GUID used by gate G-3.
