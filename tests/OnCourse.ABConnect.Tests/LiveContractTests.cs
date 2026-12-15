@@ -11,7 +11,6 @@ using OnCourse.ABConnect.Http;
 using OnCourse.ABConnect.Models;
 using OnCourse.ABConnect.Queries;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace OnCourse.ABConnect.Tests;
 
@@ -76,7 +75,7 @@ public sealed class LiveContractTests
 
     /// <summary>
     /// The document the identifier-spelling gate used on 2026-08-02, which had <c>meta.count</c> 1163 on
-    /// the <c>sws</c> account. Override it with <see cref="DocumentGuidVariable"/> for another account.
+    /// the account it ran on. Override it with <see cref="DocumentGuidVariable"/> for another account.
     /// </summary>
     private const string DefaultDocumentGuid = "9D85340C-592E-11E6-A0F5-48E229C466BA";
 
@@ -95,7 +94,7 @@ public sealed class LiveContractTests
     /// <param name="output">The sink every gate writes its evidence to.</param>
     public LiveContractTests(ITestOutputHelper output) => _output = output;
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateOneBaseAddressAnswersAMetaOnlyStandardsRequest()
     {
@@ -120,7 +119,7 @@ public sealed class LiveContractTests
         Assert.Equal(0, meta.GetProperty("limit").GetInt32());
     }
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateTwoEveryFieldNameInBothFieldSetsIsAccepted()
     {
@@ -167,7 +166,7 @@ public sealed class LiveContractTests
         Assert.Empty(rejected);
     }
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateThreeTheGuidAndIdSpellingsAgreeOnTheSameDocument()
     {
@@ -195,7 +194,9 @@ public sealed class LiveContractTests
         // because G-2 found `document.id` is silently dropped from a combined fields[standards]
         // request. The gate still has to be re-runnable, so the `.id` probe is hand-built here and
         // sent through the same signed, throttled pipeline.
-        string idFilter = Uri.EscapeDataString($"(document.id EQ '{documentGuid}')");
+        // It names the same statuses as the SDK's filter, or the two counts differ by the deleted rows.
+        string idFilter = Uri.EscapeDataString(
+            $"((document.id EQ '{documentGuid}') AND (status IN ('active','deleted','obsolete')))");
         string idUri = $"standards?fields[standards]=guid&filter[standards]={idFilter}&limit=1&offset=0";
         ABConnectRequestContext idContext = new(idUri);
 
@@ -207,7 +208,7 @@ public sealed class LiveContractTests
         Assert.Equal(guidCount, idCount);
     }
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateFourAtLeastTwoHundredRealEventsDeserializeAndTheirVocabularyIsRecorded()
     {
@@ -277,7 +278,7 @@ public sealed class LiveContractTests
                 : $"G-4 deleted_standard populated: {withDeletedStandard.Relationships!.DeletedStandard!.Id}");
     }
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateFiveAPercentEncodedSignatureContainingPlusAndSlashIsAccepted()
     {
@@ -342,7 +343,7 @@ public sealed class LiveContractTests
         Assert.Equal(HttpStatusCode.OK, encodedResponse.StatusCode);
     }
 
-    [SkippableFact]
+    [Fact]
     [Trait("Category", "Live")]
     public async Task GateEightDefaultSnapshotSupersetsTheVersionTwoActivePlusObsoleteView()
     {
@@ -517,7 +518,7 @@ public sealed class LiveContractTests
 
         // A run without credentials is reported as SKIPPED, never as passed. There is nothing to opt
         // into: a test that asserted nothing has not succeeded, and saying so is the whole point.
-        Skip.If(
+        Assert.SkipWhen(
             string.IsNullOrWhiteSpace(partnerId) || string.IsNullOrWhiteSpace(partnerKey),
             $"Set {PartnerIdVariable} and {PartnerKeyVariable} to AB Connect credentials to run the "
                 + "live contract gates.");
