@@ -7,7 +7,7 @@ Structure and semantics:
   "Unlike Standard change Events, deliverability Events should be acted upon immediately to ensure
   your system is in line with license agreements".
   01-sdk-v3.md section 7.3, which turns that sentence into IsDeliveryEvent.
-Gate G-4 confirmed both "added" and "document" occur live on devel partner sws, 2026-08-02.
+Gate G-4 confirmed both "added" and "document" occur live on a licensed account, 2026-08-02.
 
 Everything else here is assembled, not observed live: the event id, seq, and date_utc. The document
 GUID is the one gate G-3 used, reused so tests can join this event to the standards fixtures.

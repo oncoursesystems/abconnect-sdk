@@ -6,7 +6,7 @@ Envelope structure (links / meta / data, and meta carrying limit, offset, count,
 
 Verbatim from a live run:
   meta.count = 1163, the count gate G-3 observed for document 9D85340C-592E-11E6-A0F5-48E229C466BA
-  on devel partner sws, 2026-08-02 (01-sdk-v3.md section 12, G-3 result).
+  on a licensed account, 2026-08-02 (01-sdk-v3.md section 12, G-3 result).
   links.self shows the percent-encoded filter expression the version 3 query builder emits, per
   section 5.4 rule 2. It carries no credentials: a fixture must never contain a partner id or a
   signature, and this one is the reason ABConnectResponseMapper redacts body excerpts, because

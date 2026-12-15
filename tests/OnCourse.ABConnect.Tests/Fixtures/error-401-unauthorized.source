@@ -1,7 +1,7 @@
 The body AB Connect returns for a request carrying a bad signature.
 
 VERBATIM from a live probe, gate G-5 result in 01-sdk-v3.md section 12, run 2026-08-02 against devel
-partner sws:
+a licensed account:
 
   a bad-signature request returned
   401 {"errors":[{"status":"401","title":"Unauthorized","detail":"Signature is not authorized."}]}

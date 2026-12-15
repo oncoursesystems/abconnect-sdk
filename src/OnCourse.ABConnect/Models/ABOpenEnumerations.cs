@@ -64,7 +64,7 @@ public static class ABStandardStatuses
     /// The standard has been marked obsolete by the vendor: superseded but not deleted. AB Connect's
     /// no-status-filter default returns obsolete standards along with active ones, so a mirror that
     /// filters <c>status IN ('active','deleted')</c> drops every obsolete standard. Live sampling on
-    /// 2026-08-04 found 424,565 obsolete standards feed-wide on partner <c>sws</c>, and a single
+    /// 2026-08-04 found 424,565 obsolete standards feed-wide on one account, and a single
     /// document (<c>D4CA18A6-F66C-11E2-9582-EB419DFF4B22</c>) with 8,305 of them against 2,663 active.
     /// Include it through <see cref="OnCourse.ABConnect.Queries.StandardStatusScope"/> to mirror them.
     /// </summary>
