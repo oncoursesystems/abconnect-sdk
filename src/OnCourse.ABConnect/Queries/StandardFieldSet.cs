@@ -53,6 +53,8 @@ public sealed record StandardFieldSet(IReadOnlyList<string> Fields)
         "document.publication.authorities",
         "parent",
         "children",
+        "replaced_by",
+        "replaces",
     ]);
 
     private static readonly StandardFieldSet ProbeSet = new(["document", "document.publication"]);

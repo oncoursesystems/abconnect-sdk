@@ -108,7 +108,23 @@ public sealed class ABRelationshipRefConverter : JsonConverter<ABRelationshipRef
             writer.WriteString("type", value.Type);
         }
 
+        if (value.Meta is not null)
+        {
+            writer.WriteStartObject("meta");
+            WriteFlag(writer, "same_text", value.Meta.SameText);
+            WriteFlag(writer, "same_concepts", value.Meta.SameConcepts);
+            writer.WriteEndObject();
+        }
+
         writer.WriteEndObject();
+    }
+
+    private static void WriteFlag(Utf8JsonWriter writer, string name, bool? value)
+    {
+        if (value is { } flag)
+        {
+            writer.WriteString(name, flag ? "Y" : "N");
+        }
     }
 
     /// <summary>
@@ -125,6 +141,7 @@ public sealed class ABRelationshipRefConverter : JsonConverter<ABRelationshipRef
     {
         string? id = null;
         string? type = null;
+        ABRelationshipMeta? meta = null;
         bool sawData = false;
         ABRelationshipRef? wrapped = null;
 
@@ -167,6 +184,10 @@ public sealed class ABRelationshipRefConverter : JsonConverter<ABRelationshipRef
                     type = ReadText(ref reader, name);
                     break;
 
+                case "meta" when reader.TokenType == JsonTokenType.StartObject:
+                    meta = ReadMeta(ref reader);
+                    break;
+
                 default:
                     reader.Skip();
                     break;
@@ -178,8 +199,25 @@ public sealed class ABRelationshipRefConverter : JsonConverter<ABRelationshipRef
             return wrapped;
         }
 
-        return id is null && type is null ? null : new ABRelationshipRef(id, type);
+        return id is null && type is null ? null : new ABRelationshipRef(id, type) { Meta = meta };
     }
+
+    private static ABRelationshipMeta ReadMeta(ref Utf8JsonReader reader)
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        JsonElement meta = document.RootElement;
+        return new ABRelationshipMeta(ReadFlag(meta, "same_text"), ReadFlag(meta, "same_concepts"));
+    }
+
+    private static bool? ReadFlag(JsonElement meta, string name)
+        => meta.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() switch
+            {
+                "Y" => true,
+                "N" => false,
+                _ => null,
+            }
+            : null;
 
     /// <summary>
     /// Reads one identifier member as text. A JSON number is read as its literal text, because a

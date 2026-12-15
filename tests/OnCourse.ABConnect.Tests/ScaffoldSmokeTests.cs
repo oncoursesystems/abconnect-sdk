@@ -25,9 +25,9 @@ public sealed class ScaffoldSmokeTests
     }
 
     [Fact]
-    public void SnapshotFieldSetCarriesTheThirtyFiveMirrorFields()
+    public void SnapshotFieldSetCarriesTheThirtySevenMirrorFields()
     {
-        Assert.Equal(35, StandardFieldSet.Snapshot.Fields.Count);
+        Assert.Equal(37, StandardFieldSet.Snapshot.Fields.Count);
         Assert.DoesNotContain("number.alternate", StandardFieldSet.Snapshot.Fields);
         Assert.Contains("number.root_enhanced", StandardFieldSet.Snapshot.Fields);
         Assert.False(StandardFieldSet.Snapshot.IsWildcard);
