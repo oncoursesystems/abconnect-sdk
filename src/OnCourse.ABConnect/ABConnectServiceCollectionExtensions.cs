@@ -161,6 +161,9 @@ public static class ABConnectServiceCollectionExtensions
                 httpClient.BaseAddress = options.BaseAddress;
                 httpClient.Timeout = Timeout.InfiniteTimeSpan;
             })
+            // The factory's own logger sits inside the signing handler, so it writes the partner id and
+            // signature of every request. The client and handlers log the same requests redacted.
+            .RemoveAllLoggers()
             .AddHttpMessageHandler<ABConnectRetryHandler>()
             .AddHttpMessageHandler<ABConnectThrottleHandler>()
             .AddHttpMessageHandler<ABConnectSigningHandler>();

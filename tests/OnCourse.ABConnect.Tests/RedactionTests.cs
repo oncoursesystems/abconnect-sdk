@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -243,6 +244,41 @@ public sealed class RedactionTests
     }
 
     /// <summary>
+    /// The client a host gets from <c>AddABConnect</c>, with every log category enabled. The HTTP
+    /// client factory logs each request from inside the signing handler unless the registration stops
+    /// it, so this has to go through the registration rather than a client built by hand.
+    /// </summary>
+    [Fact]
+    public async Task LogLinesFromARegisteredClientCarryNoCredentials()
+    {
+        List<string> logLines = [];
+        using FakeHttpMessageHandler handler = new();
+        handler.EnqueueOk(EmptyStandardsPage);
+
+        ServiceCollection services = [];
+        services.AddLogging(logging => logging
+            .SetMinimumLevel(LogLevel.Trace)
+            .AddProvider(new RecordingLoggerProvider(logLines)));
+        services
+            .AddABConnect(options =>
+            {
+                options.PartnerId = PartnerId;
+                options.PartnerKey = PartnerKey;
+            })
+            .ConfigureHttpClient(client => client.ConfigurePrimaryHttpMessageHandler(() => handler));
+
+        await using ServiceProvider provider = services.BuildServiceProvider();
+        _ = await provider.GetRequiredService<IABConnectClient>().GetStandardsAsync(new StandardsQuery());
+
+        Assert.Contains("auth.signature=", handler.LastRequestUri, StringComparison.Ordinal);
+        Assert.Contains(logLines, line => line.Contains("standards?", StringComparison.Ordinal));
+        Assert.DoesNotContain(logLines, line =>
+            line.Contains("auth.signature=", StringComparison.Ordinal)
+            || line.Contains(PartnerId, StringComparison.Ordinal)
+            || line.Contains(PartnerKey, StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// A client over the real retry, throttle, and signing handlers, so a real signature is minted and
     /// really goes on the wire, with every log line those components emit captured. The retry budget
     /// is one attempt, so no backoff is ever scheduled and no time has to pass.
@@ -378,6 +414,16 @@ public sealed class RedactionTests
             _signingHandler.Dispose();
             _rateLimiterProvider.Dispose();
             Handler.Dispose();
+        }
+    }
+
+    private sealed class RecordingLoggerProvider(List<string> sink) : ILoggerProvider
+    {
+        public ILogger CreateLogger(string categoryName) => new RecordingLogger<object>(sink);
+
+        public void Dispose()
+        {
+            // The sink belongs to the test.
         }
     }
 
