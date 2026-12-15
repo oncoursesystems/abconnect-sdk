@@ -18,12 +18,14 @@ it changes. You write queries and read models.
 - **Does not cover** Assets, Alignments, Topics, Concepts, Associations, Predictions, or Standard
   Collections.
 
-Upgrading from 2.x? Start with [What changed in 3.0](#what-changed-in-30).
+Upgrading from 3.x? Read [What changed in 4.0](#what-changed-in-40). Upgrading from 2.x? Start with
+[What changed in 3.0](#what-changed-in-30).
 
 ## Requirements
 
-`net8.0` or later, and AB Connect partner credentials. Version 3 drops `net6.0` and `net7.0`; if you
-need those, stay on 2.0.0.
+`net10.0` or later, and AB Connect partner credentials. The SDK targets the oldest .NET long-term
+support release that Microsoft still supports. If you need `net8.0` or `net9.0`, stay
+on 3.4.0.
 
 ```
 dotnet add package OnCourse.ABConnect
@@ -520,10 +522,22 @@ deleted, which is the way to resolve a GUID your local copy has lost track of.
 - Model records do **not** have deep equality: collection members compare by reference. Compare a
   `Standard` by `Attributes.Guid` and an `ABEvent` by `Attributes.Seq`, not with `==`.
 
+## What changed in 4.0
+
+- The SDK targets `net10.0`. Microsoft ended support for `net8.0` on November 10, 2026.
+- `StandardRelationships` adds `ReplacedBy` and `Replaces`, and `StandardFieldSet.Snapshot` requests
+  both.
+- The client no longer writes `System.Net.Http.HttpClient.*` log lines, because those lines carried the
+  signed URL. The SDK logs its requests at Debug level with the credentials removed.
+
+Nothing in the 3.x API was removed or renamed.
+
 ## What changed in 3.0
 
 Version 3 is a breaking release. It changes every entry point, so there is no shim and no
 compatibility mode; the compiler will find every call site for you.
+
+Version 3 dropped `net6.0` and `net7.0`. If you need those, stay on 2.0.0.
 
 ### Why it breaks
 
