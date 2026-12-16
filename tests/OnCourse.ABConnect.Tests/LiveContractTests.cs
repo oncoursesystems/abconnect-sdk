@@ -173,7 +173,7 @@ public sealed class LiveContractTests
         using ServiceProvider provider = BuildProvider();
 
         ABConnectOptions options = ResolveOptions(provider);
-        string documentGuid = Environment.GetEnvironmentVariable(DocumentGuidVariable) ?? DefaultDocumentGuid;
+        string documentGuid = OptionalVariable(DocumentGuidVariable) ?? DefaultDocumentGuid;
 
         (string guidUri, ABConnectRequestContext guidContext) = ABQueryStringBuilder.Build(
             new StandardsQuery
@@ -351,8 +351,8 @@ public sealed class LiveContractTests
 
         var feed = provider.GetRequiredService<IABConnectFeed>();
 
-        string[] documentGuids = (Environment.GetEnvironmentVariable(ParityDocumentGuidsVariable)
-                ?? Environment.GetEnvironmentVariable(DocumentGuidVariable)
+        string[] documentGuids = (OptionalVariable(ParityDocumentGuidsVariable)
+                ?? OptionalVariable(DocumentGuidVariable)
                 ?? DefaultDocumentGuid)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -360,6 +360,8 @@ public sealed class LiveContractTests
             $"G-8 documents under test: {string.Join(", ", documentGuids)}. Set " +
             $"{ParityDocumentGuidsVariable} to a comma-separated list spanning one document under 100 " +
             "standards, one between 1,000 and 5,000, and one over 10,000.");
+
+        Assert.NotEmpty(documentGuids);
 
         foreach (string documentGuid in documentGuids)
         {
@@ -508,8 +510,8 @@ public sealed class LiveContractTests
     }
 
     /// <summary>
-    /// Builds a fully registered provider from the environment, or returns null after writing a skip
-    /// line when the credentials are absent.
+    /// Builds a fully registered provider from the environment, or skips the test when the credentials
+    /// are absent.
     /// </summary>
     private static ServiceProvider BuildProvider()
     {
@@ -523,20 +525,30 @@ public sealed class LiveContractTests
             $"Set {PartnerIdVariable} and {PartnerKeyVariable} to AB Connect credentials to run the "
                 + "live contract gates.");
 
-        string? baseAddress = Environment.GetEnvironmentVariable(BaseAddressVariable);
+        string? baseAddress = OptionalVariable(BaseAddressVariable);
 
         ServiceCollection services = [];
         services.AddABConnect(options =>
         {
             options.PartnerId = partnerId;
             options.PartnerKey = partnerKey;
-            if (!string.IsNullOrWhiteSpace(baseAddress))
+            if (baseAddress is not null)
             {
                 options.BaseAddress = new Uri(baseAddress, UriKind.Absolute);
             }
         });
 
         return services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// Reads an optional variable, treating blank as unset: GitHub Actions passes an empty workflow
+    /// input as an empty string.
+    /// </summary>
+    private static string? OptionalVariable(string name)
+    {
+        string? value = Environment.GetEnvironmentVariable(name);
+        return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
     /// <summary>
